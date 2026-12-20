@@ -582,3 +582,47 @@ model VideoUploadSession {
   @@index([videoAssetId])
   @@map("video_upload_sessions")
 }
+
+// ==========================================
+// PLAYBACK & ENGAGEMENT (PHASE 5)
+// ==========================================
+
+enum PlaybackSessionStatus {
+  ACTIVE
+  ENDED
+  REVOKED
+}
+
+model PlaybackSession {
+  id                  String                @id @default(uuid()) @db.Uuid
+  userId              String                @map("user_id") @db.Uuid
+  profileId           String                @map("profile_id") @db.Uuid
+  deviceId            String?               @map("device_id") @db.Uuid
+  contentId           String                @map("content_id") @db.Uuid
+  episodeId           String?               @map("episode_id") @db.Uuid
+  videoAssetId        String                @map("video_asset_id") @db.Uuid
+  status              PlaybackSessionStatus @default(ACTIVE)
+  lastPositionSeconds Int                   @default(0) @map("last_position_seconds")
+  startedAt           DateTime              @default(now()) @map("started_at") @db.Timestamptz(6)
+  lastHeartbeatAt     DateTime              @default(now()) @map("last_heartbeat_at") @db.Timestamptz(6)
+  endedAt             DateTime?             @map("ended_at") @db.Timestamptz(6)
+
+  @@index([userId, status])
+  @@index([profileId])
+  @@map("playback_sessions")
+}
+
+model WatchHistory {
+  id                  String   @id @default(uuid()) @db.Uuid
+  profileId           String   @map("profile_id") @db.Uuid
+  contentId           String   @map("content_id") @db.Uuid
+  episodeId           String?  @map("episode_id") @db.Uuid
+  lastPositionSeconds Int      @default(0) @map("last_position_seconds")
+  durationSeconds     Int      @default(0) @map("duration_seconds")
+  completed           Boolean  @default(false)
+  lastWatchedAt       DateTime @default(now()) @map("last_watched_at") @db.Timestamptz(6)
+
+  @@unique([profileId, contentId, episodeId])
+  @@index([profileId, lastWatchedAt])
+  @@map("watch_history")
+}
