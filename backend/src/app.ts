@@ -23,6 +23,7 @@ import { engagementRouter } from './modules/engagement/routes/engagement.routes.
 import { searchRouter } from './modules/search/routes/search.routes.js';
 import { recommendationRouter } from './modules/recommendations/routes/recommendation.routes.js';
 import { notificationRouter } from './modules/notifications/routes/notification.routes.js';
+import { docsRouter } from './docs/openapi.js';
 
 export function createApp(): Express {
   const app = express();
@@ -79,6 +80,7 @@ export function createApp(): Express {
   app.use(`${env.API_PREFIX}/search`, searchRouter);
   app.use(`${env.API_PREFIX}/recommendations`, recommendationRouter);
   app.use(`${env.API_PREFIX}/notifications`, notificationRouter);
+  app.use(`${env.API_PREFIX}`, docsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
