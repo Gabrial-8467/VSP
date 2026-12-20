@@ -17,6 +17,8 @@ import { personRouter } from './modules/people/routes/person.routes.js';
 import { catalogRouter } from './modules/catalog/routes/catalog.routes.js';
 import { videoRouter } from './modules/video/routes/video.routes.js';
 import { playbackRouter } from './modules/playback/routes/playback.routes.js';
+import { subscriptionRouter } from './modules/subscriptions/routes/subscription.routes.js';
+import { paymentRouter } from './modules/payments/routes/payment.routes.js';
 
 export function createApp(): Express {
   const app = express();
@@ -67,6 +69,8 @@ export function createApp(): Express {
   app.use(`${env.API_PREFIX}/catalog`, catalogRouter);
   app.use(`${env.API_PREFIX}/videos`, videoRouter);
   app.use(`${env.API_PREFIX}/playback`, playbackRouter);
+  app.use(`${env.API_PREFIX}/subscriptions`, subscriptionRouter);
+  app.use(`${env.API_PREFIX}/payments`, paymentRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
