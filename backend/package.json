@@ -48,6 +48,7 @@
     "@types/supertest": "^7.2.1",
     "eslint": "^10.17.0",
     "nodemon": "^3.1.14",
+    "pino-pretty": "^13.2.0",
     "prisma": "^6.19.3",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16",

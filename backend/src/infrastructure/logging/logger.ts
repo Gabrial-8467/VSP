@@ -3,6 +3,19 @@ import { env } from '../../config/env.js';
 
 export const logger = pino({
   level: env.LOG_LEVEL,
+  ...(env.NODE_ENV === 'development'
+    ? {
+        transport: {
+          target: 'pino-pretty',
+          options: {
+            colorize: true,
+            singleLine: true,
+            translateTime: 'HH:MM:ss',
+            ignore: 'pid,hostname,service,env',
+          },
+        },
+      }
+    : {}),
   redact: {
     paths: [
       'req.headers.authorization',
