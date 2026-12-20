@@ -14,10 +14,18 @@ async function bootstrap(): Promise<void> {
 
   const app = createApp();
   server = app.listen(env.PORT, env.HOST, () => {
+    const displayHost = env.HOST === '0.0.0.0' ? 'localhost' : env.HOST;
+    const baseUrl = `http://${displayHost}:${env.PORT}`;
     logger.info(
-      { host: env.HOST, port: env.PORT, env: env.NODE_ENV },
-      'OTT Backend API server listening'
+      { host: env.HOST, port: env.PORT, env: env.NODE_ENV, url: baseUrl },
+      `OTT Backend API server listening at ${baseUrl}`
     );
+    if (env.NODE_ENV !== 'test') {
+      console.log(`\n  Backend URL:  ${baseUrl}`);
+      console.log(`  API v1 URL:   ${baseUrl}${env.API_PREFIX}`);
+      console.log(`  Health URL:   ${baseUrl}/health/ready`);
+      console.log(`  OpenAPI Docs: ${baseUrl}${env.API_PREFIX}/docs.json\n`);
+    }
   });
 
   server.keepAliveTimeout = 65000;
