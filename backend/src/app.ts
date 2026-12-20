@@ -12,6 +12,9 @@ import { healthRouter } from './modules/health/routes/health.routes.js';
 import { authRouter } from './modules/identity/routes/auth.routes.js';
 import { profileRouter } from './modules/profiles/routes/profile.routes.js';
 import { deviceRouter } from './modules/devices/routes/device.routes.js';
+import { genreRouter } from './modules/genres/routes/genre.routes.js';
+import { personRouter } from './modules/people/routes/person.routes.js';
+import { catalogRouter } from './modules/catalog/routes/catalog.routes.js';
 
 export function createApp(): Express {
   const app = express();
@@ -57,6 +60,9 @@ export function createApp(): Express {
   app.use(`${env.API_PREFIX}/auth`, authRouter);
   app.use(`${env.API_PREFIX}/profiles`, profileRouter);
   app.use(`${env.API_PREFIX}/devices`, deviceRouter);
+  app.use(`${env.API_PREFIX}/genres`, genreRouter);
+  app.use(`${env.API_PREFIX}/people`, personRouter);
+  app.use(`${env.API_PREFIX}/catalog`, catalogRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

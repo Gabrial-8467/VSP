@@ -263,3 +263,198 @@ model ProfilePin {
 
   @@map("profile_pins")
 }
+
+// ==========================================
+// CATALOG DOMAIN
+// ==========================================
+
+enum ContentType {
+  MOVIE
+  SERIES
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MaturityRating {
+  G
+  PG
+  PG_13
+  R
+  NC_17
+}
+
+model Content {
+  id             String         @id @default(uuid()) @db.Uuid
+  type           ContentType
+  title          String         @db.VarChar(255)
+  slug           String         @unique @db.VarChar(255)
+  synopsis       String         @db.Text
+  releaseYear    Int            @map("release_year")
+  maturityRating MaturityRating @default(PG_13) @map("maturity_rating")
+  status         ContentStatus  @default(DRAFT)
+  posterUrl      String?        @map("poster_url") @db.VarChar(512)
+  backdropUrl    String?        @map("backdrop_url") @db.VarChar(512)
+  trailerUrl     String?        @map("trailer_url") @db.VarChar(512)
+  publishedAt    DateTime?      @map("published_at") @db.Timestamptz(6)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?      @map("deleted_at") @db.Timestamptz(6)
+
+  movie        Movie?
+  series       Series?
+  genres       ContentGenre[]
+  cast         ContentCast[]
+  crew         ContentCrew[]
+  languages    ContentLanguage[]
+  availability ContentAvailability[]
+
+  @@index([type, status])
+  @@index([releaseYear])
+  @@map("contents")
+}
+
+model Movie {
+  contentId       String @id @map("content_id") @db.Uuid
+  durationSeconds Int    @map("duration_seconds")
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@map("movies")
+}
+
+model Series {
+  contentId String @id @map("content_id") @db.Uuid
+
+  content Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  seasons Season[]
+
+  @@map("series")
+}
+
+model Season {
+  id           String   @id @default(uuid()) @db.Uuid
+  seriesId     String   @map("series_id") @db.Uuid
+  seasonNumber Int      @map("season_number")
+  title        String   @db.VarChar(255)
+  synopsis     String?  @db.Text
+  releaseYear  Int?     @map("release_year")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  series   Series    @relation(fields: [seriesId], references: [contentId], onDelete: Cascade)
+  episodes Episode[]
+
+  @@unique([seriesId, seasonNumber])
+  @@map("seasons")
+}
+
+model Episode {
+  id              String    @id @default(uuid()) @db.Uuid
+  seasonId        String    @map("season_id") @db.Uuid
+  episodeNumber   Int       @map("episode_number")
+  title           String    @db.VarChar(255)
+  synopsis        String?   @db.Text
+  durationSeconds Int       @map("duration_seconds")
+  releaseDate     DateTime? @map("release_date") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  season Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@unique([seasonId, episodeNumber])
+  @@map("episodes")
+}
+
+model Genre {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique @db.VarChar(64)
+  slug      String   @unique @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  contents ContentGenre[]
+
+  @@map("genres")
+}
+
+model ContentGenre {
+  contentId String @map("content_id") @db.Uuid
+  genreId   String @map("genre_id") @db.Uuid
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  genre   Genre   @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([contentId, genreId])
+  @@map("content_genres")
+}
+
+model Person {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(120)
+  slug      String   @unique @db.VarChar(120)
+  bio       String?  @db.Text
+  photoUrl  String?  @map("photo_url") @db.VarChar(512)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  castRoles ContentCast[]
+  crewRoles ContentCrew[]
+
+  @@index([name])
+  @@map("people")
+}
+
+model ContentCast {
+  id            String  @id @default(uuid()) @db.Uuid
+  contentId     String  @map("content_id") @db.Uuid
+  personId      String  @map("person_id") @db.Uuid
+  characterName String? @map("character_name") @db.VarChar(120)
+  billingOrder  Int     @default(0) @map("billing_order")
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  person  Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, personId, characterName])
+  @@map("content_cast")
+}
+
+model ContentCrew {
+  id        String @id @default(uuid()) @db.Uuid
+  contentId String @map("content_id") @db.Uuid
+  personId  String @map("person_id") @db.Uuid
+  role      String @db.VarChar(64)
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  person  Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, personId, role])
+  @@map("content_crew")
+}
+
+model ContentLanguage {
+  contentId    String  @map("content_id") @db.Uuid
+  languageCode String  @map("language_code") @db.VarChar(16)
+  isAudio      Boolean @default(true) @map("is_audio")
+  isSubtitle   Boolean @default(false) @map("is_subtitle")
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@id([contentId, languageCode])
+  @@map("content_languages")
+}
+
+model ContentAvailability {
+  id             String    @id @default(uuid()) @db.Uuid
+  contentId      String    @map("content_id") @db.Uuid
+  regionCode     String    @map("region_code") @db.VarChar(8)
+  availableFrom  DateTime? @map("available_from") @db.Timestamptz(6)
+  availableUntil DateTime? @map("available_until") @db.Timestamptz(6)
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, regionCode])
+  @@map("content_availability")
+}
