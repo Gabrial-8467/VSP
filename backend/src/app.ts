@@ -39,6 +39,16 @@ export function createApp(): Express {
       customProps: (req) => ({
         requestId: req.id,
       }),
+      serializers: {
+        req: (req) => ({
+          id: req.id,
+          method: req.method,
+          url: req.url,
+        }),
+        res: (res) => ({
+          statusCode: res.statusCode,
+        }),
+      },
       autoLogging: env.NODE_ENV !== 'test',
     })
   );
