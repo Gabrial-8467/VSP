@@ -175,13 +175,21 @@ export class AuthRepository {
         },
       });
 
-      await tx.refreshToken.update({
-        where: { id: params.oldTokenId },
+      const updated = await tx.refreshToken.updateMany({
+        where: { id: params.oldTokenId, revokedAt: null },
         data: {
           revokedAt: new Date(),
           replacedById: next.id,
         },
       });
+
+      if (updated.count === 0) {
+        await tx.refreshToken.updateMany({
+          where: { familyId: params.familyId, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+        return null;
+      }
 
       return next;
     });
@@ -222,8 +230,8 @@ export class AuthRepository {
         data: { verifiedAt: new Date() },
       });
 
-      await tx.user.update({
-        where: { id: record.userId },
+      await tx.user.updateMany({
+        where: { id: record.userId, status: 'PENDING_VERIFICATION' },
         data: {
           emailVerified: true,
           status: 'ACTIVE',

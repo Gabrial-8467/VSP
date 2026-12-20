@@ -151,7 +151,7 @@ export class AuthService {
       Date.now() + env.REFRESH_TOKEN_EXPIRES_DAYS * 24 * 60 * 60 * 1000
     );
 
-    await this.authRepo.rotateRefreshToken({
+    const rotated = await this.authRepo.rotateRefreshToken({
       oldTokenId: existing.id,
       userId: existing.userId,
       deviceId: existing.deviceId,
@@ -159,6 +159,10 @@ export class AuthService {
       newTokenHash,
       newExpiresAt,
     });
+
+    if (!rotated) {
+      throw new UnauthorizedError('Refresh token reuse detected', 'TOKEN_REUSE_DETECTED');
+    }
 
     const roles = existing.user.userRoles.map((ur) => ur.role.name);
     const accessToken = signAccessToken({

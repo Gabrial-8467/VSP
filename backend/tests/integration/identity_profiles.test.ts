@@ -178,4 +178,25 @@ describe('Phase 2: Identity, Profiles & Devices', () => {
       .set('Authorization', `Bearer ${accessToken}`);
     expect(res.status).toBe(200);
   });
+
+  it('Rejects invalid UUID params and malformed JSON with 400 instead of 500', async () => {
+    const badProfileRes = await request(app)
+      .get('/api/v1/profiles/not-a-uuid')
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(badProfileRes.status).toBe(400);
+    expect(badProfileRes.body.error.code).toBe('VALIDATION_ERROR');
+
+    const badDeviceRes = await request(app)
+      .delete('/api/v1/devices/not-a-uuid')
+      .set('Authorization', `Bearer ${accessToken}`);
+    expect(badDeviceRes.status).toBe(400);
+    expect(badDeviceRes.body.error.code).toBe('VALIDATION_ERROR');
+
+    const badJsonRes = await request(app)
+      .post('/api/v1/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email": "broken"');
+    expect(badJsonRes.status).toBe(400);
+    expect(badJsonRes.body.error.code).toBe('INVALID_JSON');
+  });
 });

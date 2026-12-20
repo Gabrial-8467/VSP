@@ -1,4 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import { z } from 'zod';
 import { prisma } from '../../../infrastructure/database/prisma.js';
 import { authenticate } from '../../identity/middleware/auth.middleware.js';
 import { NotFoundError } from '../../../common/errors/AppError.js';
@@ -21,7 +22,7 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
 
 router.delete('/:deviceId', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const deviceId = String(req.params.deviceId);
+    const deviceId = z.string().uuid('Invalid device ID format').parse(req.params.deviceId);
     const device = await prisma.userDevice.findFirst({
       where: { id: deviceId, userId: req.user!.sub },
     });

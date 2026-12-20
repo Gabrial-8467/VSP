@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { z } from 'zod';
 import { ProfileService } from '../services/profile.service.js';
 import {
   createProfileSchema,
@@ -7,6 +8,8 @@ import {
   verifyPinSchema,
 } from '../schemas/profile.schemas.js';
 import { sendSuccess } from '../../../common/utils/response.js';
+
+const uuidSchema = z.string().uuid('Invalid profile ID format');
 
 export class ProfileController {
   constructor(private readonly profileService: ProfileService = new ProfileService()) {}
@@ -32,10 +35,8 @@ export class ProfileController {
 
   getOne = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const profile = await this.profileService.getProfile(
-        req.user!.sub,
-        String(req.params.profileId)
-      );
+      const profileId = uuidSchema.parse(req.params.profileId);
+      const profile = await this.profileService.getProfile(req.user!.sub, profileId);
       sendSuccess(res, profile);
     } catch (err) {
       next(err);
@@ -44,12 +45,9 @@ export class ProfileController {
 
   update = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const profileId = uuidSchema.parse(req.params.profileId);
       const input = updateProfileSchema.parse(req.body);
-      const profile = await this.profileService.updateProfile(
-        req.user!.sub,
-        String(req.params.profileId),
-        input
-      );
+      const profile = await this.profileService.updateProfile(req.user!.sub, profileId, input);
       sendSuccess(res, profile);
     } catch (err) {
       next(err);
@@ -58,7 +56,8 @@ export class ProfileController {
 
   remove = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      await this.profileService.deleteProfile(req.user!.sub, String(req.params.profileId));
+      const profileId = uuidSchema.parse(req.params.profileId);
+      await this.profileService.deleteProfile(req.user!.sub, profileId);
       sendSuccess(res, { message: 'Profile deleted' });
     } catch (err) {
       next(err);
@@ -67,8 +66,9 @@ export class ProfileController {
 
   setPin = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const profileId = uuidSchema.parse(req.params.profileId);
       const { pin } = setPinSchema.parse(req.body);
-      await this.profileService.setPin(req.user!.sub, String(req.params.profileId), pin);
+      await this.profileService.setPin(req.user!.sub, profileId, pin);
       sendSuccess(res, { message: 'Profile PIN updated' });
     } catch (err) {
       next(err);
@@ -77,8 +77,9 @@ export class ProfileController {
 
   verifyPin = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const profileId = uuidSchema.parse(req.params.profileId);
       const { pin } = verifyPinSchema.parse(req.body);
-      await this.profileService.verifyPin(req.user!.sub, String(req.params.profileId), pin);
+      await this.profileService.verifyPin(req.user!.sub, profileId, pin);
       sendSuccess(res, { verified: true });
     } catch (err) {
       next(err);
