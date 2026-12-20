@@ -15,6 +15,7 @@ import { deviceRouter } from './modules/devices/routes/device.routes.js';
 import { genreRouter } from './modules/genres/routes/genre.routes.js';
 import { personRouter } from './modules/people/routes/person.routes.js';
 import { catalogRouter } from './modules/catalog/routes/catalog.routes.js';
+import { videoRouter } from './modules/video/routes/video.routes.js';
 
 export function createApp(): Express {
   const app = express();
@@ -63,6 +64,7 @@ export function createApp(): Express {
   app.use(`${env.API_PREFIX}/genres`, genreRouter);
   app.use(`${env.API_PREFIX}/people`, personRouter);
   app.use(`${env.API_PREFIX}/catalog`, catalogRouter);
+  app.use(`${env.API_PREFIX}/videos`, videoRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -458,3 +458,127 @@ model ContentAvailability {
   @@unique([contentId, regionCode])
   @@map("content_availability")
 }
+
+// ==========================================
+// VIDEO DOMAIN
+// ==========================================
+
+enum VideoProcessingStatus {
+  UPLOADING
+  UPLOADED
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
+  DELETED
+}
+
+enum UploadSessionStatus {
+  PENDING
+  COMPLETED
+  EXPIRED
+  FAILED
+}
+
+model VideoAsset {
+  id                String                @id @default(uuid()) @db.Uuid
+  contentId         String?               @map("content_id") @db.Uuid
+  episodeId         String?               @map("episode_id") @db.Uuid
+  status            VideoProcessingStatus @default(UPLOADING)
+  sourceKey         String                @map("source_key") @db.VarChar(512)
+  masterPlaylistKey String?               @map("master_playlist_key") @db.VarChar(512)
+  thumbnailKey      String?               @map("thumbnail_key") @db.VarChar(512)
+  durationSeconds   Int?                  @map("duration_seconds")
+  codec             String?               @db.VarChar(64)
+  retryCount        Int                   @default(0) @map("retry_count")
+  errorMessage      String?               @map("error_message") @db.Text
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  renditions     VideoRendition[]
+  audioTracks    VideoAudioTrack[]
+  subtitleTracks VideoSubtitleTrack[]
+  processingJobs VideoProcessingJob[]
+  uploadSessions VideoUploadSession[]
+
+  @@index([status])
+  @@index([contentId])
+  @@index([episodeId])
+  @@map("video_assets")
+}
+
+model VideoRendition {
+  id           String @id @default(uuid()) @db.Uuid
+  videoAssetId String @map("video_asset_id") @db.Uuid
+  resolution   String @db.VarChar(16)
+  bitrateKbps  Int    @map("bitrate_kbps")
+  width        Int
+  height       Int
+  playlistKey  String @map("playlist_key") @db.VarChar(512)
+
+  videoAsset VideoAsset @relation(fields: [videoAssetId], references: [id], onDelete: Cascade)
+
+  @@unique([videoAssetId, resolution])
+  @@map("video_renditions")
+}
+
+model VideoAudioTrack {
+  id           String @id @default(uuid()) @db.Uuid
+  videoAssetId String @map("video_asset_id") @db.Uuid
+  languageCode String @map("language_code") @db.VarChar(16)
+  label        String @db.VarChar(64)
+  codec        String @db.VarChar(32)
+  playlistKey  String @map("playlist_key") @db.VarChar(512)
+
+  videoAsset VideoAsset @relation(fields: [videoAssetId], references: [id], onDelete: Cascade)
+
+  @@map("video_audio_tracks")
+}
+
+model VideoSubtitleTrack {
+  id           String @id @default(uuid()) @db.Uuid
+  videoAssetId String @map("video_asset_id") @db.Uuid
+  languageCode String @map("language_code") @db.VarChar(16)
+  label        String @db.VarChar(64)
+  format       String @default("vtt") @db.VarChar(16)
+  storageKey   String @map("storage_key") @db.VarChar(512)
+
+  videoAsset VideoAsset @relation(fields: [videoAssetId], references: [id], onDelete: Cascade)
+
+  @@map("video_subtitle_tracks")
+}
+
+model VideoProcessingJob {
+  id           String    @id @default(uuid()) @db.Uuid
+  videoAssetId String    @map("video_asset_id") @db.Uuid
+  bullmqJobId  String?   @map("bullmq_job_id") @db.VarChar(128)
+  status       String    @db.VarChar(32)
+  attempts     Int       @default(0)
+  error        String?   @db.Text
+  startedAt    DateTime? @map("started_at") @db.Timestamptz(6)
+  completedAt  DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  videoAsset VideoAsset @relation(fields: [videoAssetId], references: [id], onDelete: Cascade)
+
+  @@index([videoAssetId])
+  @@map("video_processing_jobs")
+}
+
+model VideoUploadSession {
+  id                String              @id @default(uuid()) @db.Uuid
+  videoAssetId      String              @map("video_asset_id") @db.Uuid
+  uploadedByUserId  String              @map("uploaded_by_user_id") @db.Uuid
+  storageKey        String              @map("storage_key") @db.VarChar(512)
+  expectedSizeBytes BigInt              @map("expected_size_bytes")
+  mimeType          String              @map("mime_type") @db.VarChar(128)
+  status            UploadSessionStatus @default(PENDING)
+  expiresAt         DateTime            @map("expires_at") @db.Timestamptz(6)
+  completedAt       DateTime?           @map("completed_at") @db.Timestamptz(6)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  videoAsset VideoAsset @relation(fields: [videoAssetId], references: [id], onDelete: Cascade)
+
+  @@index([videoAssetId])
+  @@map("video_upload_sessions")
+}
