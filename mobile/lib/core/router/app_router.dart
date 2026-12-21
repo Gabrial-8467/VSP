@@ -10,6 +10,7 @@ import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/catalog/presentation/screens/content_detail_screen.dart';
 import '../../features/catalog/presentation/screens/watchlist_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/player/presentation/screens/video_player_screen.dart';
 import '../../features/profiles/presentation/screens/profile_picker_screen.dart';
 import '../../features/search/presentation/screens/search_screen.dart';
@@ -124,6 +125,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/plans',
         builder: (_, _) => const PlansScreen(),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (_, _) => const NotificationsScreen(),
       ),
     ],
   );
