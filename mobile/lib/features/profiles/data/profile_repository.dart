@@ -51,4 +51,27 @@ class ProfileRepository {
       return Failure(ServerException(e.toString()));
     }
   }
+
+  Future<Result<ProfileModel>> updateProfile({
+    required String profileId,
+    required String name,
+    bool? isKids,
+  }) async {
+    try {
+      final response = await dio.patch<Map<String, dynamic>>(
+        ApiEndpoints.profileById(profileId),
+        data: {
+          'name': name.trim(),
+          'isKids': ?isKids,
+        },
+      );
+      final payload =
+          response.data?['data'] as Map<String, dynamic>? ?? response.data ?? {};
+      return Success(ProfileModel.fromJson(payload));
+    } on DioException catch (e) {
+      return Failure(mapDioException(e));
+    } catch (e) {
+      return Failure(ServerException(e.toString()));
+    }
+  }
 }
