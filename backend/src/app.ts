@@ -36,14 +36,20 @@ export function createApp(): Express {
   app.use(
     pinoHttp({
       logger,
-      customProps: (req) => ({
-        requestId: req.id,
-      }),
+      customLogLevel: (_req, res, err) => {
+        if (err || res.statusCode >= 500) return 'error';
+        if (res.statusCode >= 400) return 'warn';
+        return 'info';
+      },
+      customSuccessMessage: (req, res, responseTime) =>
+        `${req.method} ${req.originalUrl || req.url} ${res.statusCode} (${Math.round(responseTime)}ms)`,
+      customErrorMessage: (req, res, err) =>
+        `${req.method} ${req.originalUrl || req.url} ${res.statusCode} - ${err.message}`,
       serializers: {
         req: (req) => ({
           id: req.id,
           method: req.method,
-          url: req.url,
+          url: req.originalUrl || req.url,
         }),
         res: (res) => ({
           statusCode: res.statusCode,
