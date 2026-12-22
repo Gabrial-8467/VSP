@@ -96,10 +96,12 @@ export class PlaybackService {
       },
     });
 
-    const streamUrl = await storageService.createPresignedReadUrl(
-      videoAsset.masterPlaylistKey,
-      3600
-    );
+    const streamUrl = videoAsset.masterPlaylistKey.startsWith('http')
+      ? videoAsset.masterPlaylistKey
+      : await storageService.createPresignedReadUrl(
+          videoAsset.masterPlaylistKey,
+          3600
+        );
 
     return {
       sessionId: session.id,
